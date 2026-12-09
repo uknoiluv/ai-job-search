@@ -41,28 +41,23 @@ names describe operations, not guaranteed Codex function names.
 | `Bash` | Available shell tool, with an explicit working directory and safe argument handling. |
 | `WebSearch`, `WebFetch` | Available web search/page tools for independently located company research; preserve canonical source verification and fetch fallback rules. |
 | `AskUserQuestion` | Available user-input tool, or a direct question in chat. Wait for an answer at required consent gates. |
-| `Agent` | An independent Codex subagent with the canonical reviewer role and prompt, subject to the requirements below. |
+| `Agent` | The separate CLI reviewer below, supplied with the canonical role, prompt and inline references. |
 | `Read` on a PDF | View every rendered page with an image/PDF-capable tool; text extraction alone is not visual inspection. |
 
 ## Independent reviewer and permissions
 
-Read `.claude/agents/application-reviewer.md` for its role instructions;
-Codex does not automatically register that file as a callable agent.
-Use a fresh reviewer context and supply the Step 3 prompt, cleaned posting,
-and exact draft contents inline. Include this runtime guide and the active
-checkout root so the reviewer resolves files and operations consistently.
-Keep the canonical feedback format and return proposed edits and research
-to the orchestrator, which alone applies them.
+Use [the CLI reviewer guide](reviewer-cli.md) for the separate, restricted
+reviewer process. It receives the canonical Step 3 prompt, exact drafts,
+cleaned posting and required reference texts inline. The parent alone applies
+edits and writes research caches. The launcher changes neither the user's
+Codex configuration nor the repository's permissions.
 
-Check actual runtime restrictions before dispatch. Claude `tools:` lists,
-`allowed-tools`, and `.claude/settings.json` do not restrict Codex. A shell
-can write files even when no dedicated editing tool is exposed. The role's
-instruction not to write is behavioral guidance, not an enforced sandbox.
-Use enforced restrictions that preserve the canonical reviewer's limited
-file and command access. If independent dispatch or those restrictions
-cannot be established, report the reviewer step as blocked; do not silently
-substitute self-review or an unrestricted agent. This initial adapter does
-not install custom agent configurations or change permissions.
+Claude tool lists do not restrict Codex. Do not substitute an unrestricted
+in-process agent or self-review. Validate the CLI capabilities as described in
+the guide on a new installation or after runtime/managed-configuration changes.
+Report unavailable isolation as a blocker. The no-shell reviewer delegates
+robots-aware fetch-helper fallbacks to the parent; return retrieved evidence to
+a fresh review before claiming research is complete.
 
 ## Documents and completion
 
@@ -90,3 +85,14 @@ The adapter does not rewrite candidate history: neither Claude Code nor
 Codex experience may be claimed without profile evidence. If canonical
 branding instructions conflict with the facts, surface the conflict and
 omit unsupported claims rather than substituting a product name.
+
+## Local toolchain
+
+Python must be 3.10 or newer; macOS `/usr/bin/python3` may be too old.
+Select an installed interpreter explicitly. For TinyTeX on macOS, prepend
+`$HOME/Library/TinyTeX/bin/universal-darwin` to the command environment's PATH
+if the engines are not already discoverable. Do not change shell startup files
+just to run this workflow. Other platforms use their installed TeX binary path.
+Poppler supplies `pdftoppm`, `pdfinfo` and `pdftotext`. See `SETUP.md` for the
+stock template packages. Compile with `-no-shell-escape`, in the template's
+working directory, and use an allowed temporary output/cache location.
